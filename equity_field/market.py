@@ -199,6 +199,8 @@ class Market:
                 quantity(action["child_mark"], 1, 100_000_000_000, "successor reference mark")
             elif kind == "spinoff":
                 require(False, "spin-off requires successor")
+            if kind == "spinoff":
+                quantity(action["basis_bps"], 0, 10_000, "spin-off basis allocation")
             if terminal or kind == "dividend":
                 quantity(action["cash"], int(kind == "dividend"), 100_000_000_000, "cash treatment")
             if kind == "dividend":
