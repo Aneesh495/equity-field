@@ -203,6 +203,8 @@ class Market:
                 quantity(action["basis_bps"], 0, 10_000, "spin-off basis allocation")
             if terminal or kind == "dividend":
                 quantity(action["cash"], int(kind == "dividend"), 100_000_000_000, "cash treatment")
+            if terminal and "pay" in action:
+                require(day(action["pay"]) >= day(date_key), "terminal cash payable before delisting")
             if kind == "dividend":
                 require(day(action["date"]) <= day(action["record"]) <= day(action["pay"]),
                         "invalid ex/record/pay sequence")

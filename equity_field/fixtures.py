@@ -11,7 +11,7 @@ ORIGIN = [{"origin": "Equity Field authored fixture", "rights": "repository lice
 
 def instrument(sid, ticker, first, end=None, sector="Industrials", role="equity", aliases=None):
     return {"id": sid, "currency": "USD", "venue": "XNYS", "listed": first, "delisted": end,
-            "known": first + "T00:00:00Z", "sector": sector, "role": role",
+            "known": first + "T00:00:00Z", "sector": sector, "role": role,
             "aliases": aliases or [[ticker, first, end]]}
 
 

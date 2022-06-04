@@ -43,6 +43,7 @@ class Engine:
         self.marks = {}
         self.pending_cash = []
         self.payables = []
+        self.terminal_receipts = set()
         self.orders = {}
         self.seen = set()
         self.income = self.carry = self.realized = self.cost = 0
@@ -54,6 +55,7 @@ class Engine:
         self.events.append({"date": self.current, "kind": kind, **fields})
 
     def submit(self, order):
+        require(set(order) == {"id", "sid", "side", "phase", "date", "qty", "ttl"}, "unexpected order fields")
         sid, oid, side, phase = (order[field] for field in ("sid", "id", "side", "phase"))
         require(order["date"] == self.current, "order must be submitted at current close")
         require(oid not in self.seen and self.market.active(sid, self.current), "duplicate order or inactive security")
@@ -108,7 +110,13 @@ class Engine:
                 self.marks[sid] = (max(1, parent), self.marks[sid][1])
             else:
                 cash = round_money(position * action["cash"])
-                self.cash += cash
+                if cash:
+                    due = self.market.session_on_or_after(action.get("pay", self.current))
+                    if due == self.market.index[self.current]:
+                        self.cash += cash
+                    else:
+                        self.payables.append((due, action["id"], cash))
+                        self.terminal_receipts.add(action["id"])
                 recovered = prior_basis
                 if child:
                     value = round_money(converted * action["child_mark"])
@@ -203,7 +211,8 @@ class Engine:
             ready = [item for item in collection if item[0] <= index]
             collection[:] = [item for item in collection if item[0] > index]
             for item in ready:
-                self.cash_event(item, kind)
+                label = "terminal_payment" if kind == "dividend_payment" and item[1] in self.terminal_receipts else kind
+                self.cash_event(item, label)
         if self.rows and self.rules["carry_bps"]:
             difference = (self.market.sessions[date_key][0].date() -
                           self.market.sessions[self.rows[-1]["date"]][0].date()).days
@@ -219,7 +228,7 @@ class Engine:
                 self.cancel(oid, "expired")
         for sid in sorted(self.positions):
             bar = self.market.bars[date_key].get(sid)
-            if bar and not bar[8] and bar[9] <= self.rules["max_quote_age"]:
+            if bar and not bar[7] and bar[8] <= self.rules["max_quote_age"]:
                 self.marks[sid] = (bar[3], date_key)
             require(sid in self.marks, "position missing mark")
         self.rows.append(self.snapshot())
