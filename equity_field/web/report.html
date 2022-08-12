@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Equity Field | Research Terminal</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<header class="mast">
+  <div class="mast-inner">
+    <div class="brand"><span aria-hidden="true" class="mark">↗</span> Equity Field</div>
+    <div class="context"><span id="origin"></span><span class="currency">USD · Paper trading</span></div>
+  </div>
+</header>
+<main>
+  <div class="page-title">
+    <div><p class="kicker">U.S. EQUITY RESEARCH</p><h1>Portfolio replay</h1></div>
+    <div class="run"><span id="coverage"></span><a href="manifest.json">Evidence manifest ↗</a></div>
+  </div>
+  <nav class="tabs" aria-label="Report views">
+    <button data-tab="overview" aria-pressed="true">Overview</button>
+    <button data-tab="ledger" aria-pressed="false">Orders &amp; events</button>
+    <button data-tab="research" aria-pressed="false" id="research-tab">Research</button>
+  </nav>
+  <div class="date-control">
+    <label for="session">Session</label>
+    <button type="button" class="arrow" id="prior" aria-label="Previous session">‹</button>
+    <input id="session" type="date">
+    <button type="button" class="arrow" id="next" aria-label="Next session">›</button>
+    <span id="schedule"></span>
+  </div>
+  <section id="overview" class="section">
+    <div class="metrics" id="summary"></div>
+    <section class="chart">
+      <div class="chart-heading">
+        <div><h2>Account value</h2><div id="legend" class="legend"></div></div>
+        <div class="ranges" aria-label="Chart range"><button data-limit="21" aria-pressed="false">1M</button><button data-limit="63" aria-pressed="false">3M</button><button data-limit="252" aria-pressed="false">1Y</button><button data-limit="0" aria-pressed="true">All</button></div>
+      </div>
+      <canvas id="curve" role="img" aria-label="Account value over time"></canvas>
+      <label class="sweep" for="playhead">Replay position <input type="range" id="playhead" min="0" value="0"></label>
+    </section>
+    <div class="detail">
+      <section class="panel">
+        <div class="panel-head"><h2>Positions</h2><span id="position-count"></span></div>
+        <div class="scroller" id="positions"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Cash &amp; costs</h2></div>
+        <dl id="cash"></dl>
+        <p class="footnote">Pre-tax simulation. USD only. No margin, borrow or live orders.</p>
+      </section>
+    </div>
+  </section>
+  <section id="ledger" class="section panel" hidden>
+    <div class="panel-head wrap"><h2>Execution journal</h2><span id="event-count" aria-live="polite"></span></div>
+    <div class="filters">
+      <label>Scope<select id="scope"><option value="day">Selected session</option><option value="all">Entire run</option></select></label>
+      <label>Event<select id="event-type"><option value="">All events</option></select></label>
+      <label>Instrument or order<input id="query" type="search" placeholder="Search journal"></label>
+    </div>
+    <div class="scroller" id="journal"></div>
+    <div class="pager"><button id="previous-page">Previous page</button><span id="page-number"></span><button id="next-page">Next page</button></div>
+  </section>
+  <section id="research" class="section" hidden>
+    <div class="panel"><div class="panel-head"><h2>Held-out comparisons</h2><span id="inference"></span></div><div class="scroller" id="modes"></div></div>
+    <div class="detail"><div class="panel"><div class="panel-head"><h2>Walk-forward windows</h2></div><div class="scroller" id="windows"></div></div>
+      <div class="panel"><div class="panel-head"><h2>Regimes</h2></div><div class="scroller" id="regimes"></div></div></div>
+    <div class="panel"><div class="panel-head"><h2>Latest forecasts at selected date</h2><span id="forecast-date"></span></div><div class="scroller" id="forecasts"></div></div>
+  </section>
+  <footer><span id="status"></span><span id="run-id"></span></footer>
+  <p id="notice" class="sr" aria-live="polite"></p>
+</main>
+<script id="payload" type="application/json">/* PAYLOAD */</script>
+<script>/* SCRIPT */</script>
+</body>
+</html>
