@@ -70,7 +70,7 @@ def equity_returns(market):
                 if last:
                     returns[sid][index] = float(extras / last - 1)
                 break
-            if bar is None or bar[7]:
+            if bar is None or bar[7] or bar[8] > 120:
                 if last:
                     # Carry a mark through a halt. A resumed bar recognizes the full gap.
                     resulting = max(1, (last - extras) / ratio)
@@ -123,7 +123,8 @@ def make_frames(market, returns, indices, market_sid, horizon=HORIZON):
             residuals = [clipped((value - statistics.mean(values)) /
                                  max(0.004, statistics.pstdev(values)))
                          for value, values in zip(row.pop("base"), zip(*group, strict=True), strict=True)]
-            row["x"] = [*residuals, clipped(row["raw_mom"] / 0.10), clipped(row["revision"])]
+            row["x"] = [round(feature, 10) for feature in
+                        (*residuals, clipped(row["raw_mom"] / 0.10), clipped(row["revision"]))]
         frames[index] = records
     return frames
 
@@ -152,7 +153,7 @@ def fit(samples, seed, variant):
         for index in order:
             _, _, features, target, _ = samples[index]
             x = (1.0, *features)
-            prediction = sigmoid(sum(w * f for w, f in zip(weights, x, strict=True)))
+            prediction = round(sigmoid(sum(w * f for w, f in zip(weights, x, strict=True))), 13)
             loss -= math.log(max(1e-12, prediction if target else 1-prediction))
             for j, value in enumerate(x):
                 penalty = variant["penalty"] * weights[j] if j else 0

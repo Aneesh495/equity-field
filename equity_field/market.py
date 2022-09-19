@@ -12,7 +12,8 @@ ET = ZoneInfo("America/New_York")
 UTC = timezone.utc
 TICKS = 10_000
 ACTION_TYPES = {"split", "dividend", "symbol", "spinoff", "merger", "delist"}
-CASH_CUTOFF = date(2024, 5, 28)
+TWO_DAY_SETTLEMENT = date(2017, 9, 5)
+ONE_DAY_SETTLEMENT = date(2024, 5, 28)
 
 
 def day(value):
@@ -256,4 +257,6 @@ class Market:
         return bisect_right(self.dates, when) - int(when in self.index)
 
     def settlement_index(self, when):
-        return self.index[when] + (2 if day(when) < CASH_CUTOFF else 1)
+        trade_date = day(when)
+        offset = 1 + int(trade_date < ONE_DAY_SETTLEMENT) + int(trade_date < TWO_DAY_SETTLEMENT)
+        return self.index[when] + offset
