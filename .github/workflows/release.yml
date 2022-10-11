@@ -1,0 +1,56 @@
+name: Verified preview release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing immutable preview tag
+        type: string
+        required: true
+permissions:
+  contents: write
+jobs:
+  package-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Check the tagged commit and install browser test tooling
+        env:
+          EQUITY_TAG: ${{ inputs.tag }}
+        run: |
+          [[ "$EQUITY_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-preview\.[0-9]+$ ]]
+          [[ "$(git rev-parse HEAD)" == "$(git rev-parse "refs/tags/$EQUITY_TAG^{commit}")" ]]
+          npm install --prefix "$RUNNER_TEMP/equity-browser" --no-audit --no-fund playwright-core@1.58.2
+          printf 'EQUITY_PLAYWRIGHT=%s\n' "$RUNNER_TEMP/equity-browser/node_modules/playwright-core/index.mjs" >> "$GITHUB_ENV"
+          printf 'CHROME_PATH=%s\n' "$(command -v google-chrome)" >> "$GITHUB_ENV"
+      - name: Package and test exact tagged source
+        env:
+          EQUITY_TAG: ${{ inputs.tag }}
+          PROFILE: full
+        run: make release
+      - name: Stage, download, and verify draft assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EQUITY_TAG: ${{ inputs.tag }}
+        run: |
+          gh release create "$EQUITY_TAG" dist/* --draft --prerelease --verify-tag \
+            --title "Equity Field $EQUITY_TAG" --notes-file dist/release-notes.md
+          mkdir "$RUNNER_TEMP/equity-draft"
+          gh release download "$EQUITY_TAG" --dir "$RUNNER_TEMP/equity-draft"
+          cd "$RUNNER_TEMP/equity-draft"
+          cmp "$GITHUB_WORKSPACE/dist/SHA256SUMS.txt" SHA256SUMS.txt
+          shasum -a 256 -c SHA256SUMS.txt
+      - name: Publish prerelease and check hosted status
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EQUITY_TAG: ${{ inputs.tag }}
+        run: |
+          gh release edit "$EQUITY_TAG" --draft=false --prerelease --latest=false
+          gh release view "$EQUITY_TAG" --json isDraft,isPrerelease,tagName,url,assets
+          [[ "$(gh release view "$EQUITY_TAG" --json isDraft,isPrerelease --jq '.isDraft == false and .isPrerelease == true')" == "true" ]]
