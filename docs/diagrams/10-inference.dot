@@ -1,0 +1,16 @@
+digraph EquityField {
+  graph [rankdir=TB, bgcolor="white", pad=0.18, labelloc=t, label="Paired confidence", fontname="Helvetica"];
+  node [shape=box, style="rounded,filled", fillcolor="#e6f5f0", color="#436b64", fontname="Helvetica"];
+  edge [color="#46746a"];
+  n0 [label="Learned daily net returns"];
+  n1 [label="Risk-targeted passive daily returns"];
+  n2 [label="Pair log excess per day"];
+  n3 [label="Aggregate by calendar quarter"];
+  n4 [label="Draw seeded resamples"];
+  n5 [label="Report lower bound and correction"];
+  n0 -> n2;
+  n1 -> n2;
+  n2 -> n3;
+  n3 -> n4;
+  n4 -> n5;
+}

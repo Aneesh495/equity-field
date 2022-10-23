@@ -1,0 +1,19 @@
+digraph EquityField {
+  graph [rankdir=TB, bgcolor="white", pad=0.18, labelloc=t, label="Economic event remapping", fontname="Helvetica"];
+  node [shape=box, style="rounded,filled", fillcolor="#e6f5f0", color="#436b64", fontname="Helvetica"];
+  edge [color="#46746a"];
+  n0 [label="Stable parent holdings"];
+  n1 [label="Exact split ratio"];
+  n2 [label="Dividend receivable"];
+  n3 [label="Spin-off child and basis"];
+  n4 [label="Merger or terminal cash"];
+  n5 [label="Closing marked book"];
+  n0 -> n1;
+  n0 -> n2;
+  n0 -> n3;
+  n0 -> n4;
+  n1 -> n5;
+  n2 -> n5;
+  n3 -> n5;
+  n4 -> n5;
+}

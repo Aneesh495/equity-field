@@ -1,0 +1,13 @@
+digraph EquityField {
+  graph [rankdir=TB, bgcolor="white", pad=0.18, labelloc=t, label="Ticker identity across dates", fontname="Helvetica"];
+  node [shape=box, style="rounded,filled", fillcolor="#e6f5f0", color="#436b64", fontname="Helvetica"];
+  edge [color="#46746a"];
+  n0 [label="RIV on November 26"];
+  n1 [label="EF-101"];
+  n2 [label="RVR from December 2"];
+  n3 [label="RIV again on December 2"];
+  n4 [label="EF-303"];
+  n0 -> n1;
+  n1 -> n2;
+  n3 -> n4;
+}

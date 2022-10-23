@@ -1,0 +1,18 @@
+digraph EquityField {
+  graph [rankdir=TB, bgcolor="white", pad=0.18, labelloc=t, label="Equity Field", fontname="Helvetica"];
+  node [shape=box, style="rounded,filled", fillcolor="#e6f5f0", color="#436b64", fontname="Helvetica"];
+  edge [color="#46746a"];
+  n0 [label="Dated market and actions"];
+  n1 [label="Replay engine"];
+  n2 [label="Orders and cash ledger"];
+  n3 [label="Browser report"];
+  n4 [label="Independent interpreter"];
+  n5 [label="Frozen research"];
+  n0 -> n1;
+  n1 -> n2;
+  n2 -> n3;
+  n0 -> n4;
+  n2 -> n4;
+  n0 -> n5;
+  n5 -> n1;
+}

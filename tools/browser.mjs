@@ -39,11 +39,9 @@ try {
   assert.match(await page.locator("#positions").innerText(), /EF-101/);
   checks.push("slider keyboard navigation and engine-backed positions");
   await page.locator("#session").fill("2024-11-28");
-  await page.locator("#session").dispatchEvent("change");
   assert.equal(await page.locator("#session").inputValue(), "2024-11-26");
   assert.match(await page.locator("#schedule").textContent(), /No session/);
   await page.locator("#session").fill("2024-11-29");
-  await page.locator("#session").dispatchEvent("change");
   assert.match(await page.locator("#schedule").textContent(), /Early close/);
   checks.push("holiday rejected and subsequent half-day accepted");
   await page.getByRole("button", { name: "Orders & events" }).click();

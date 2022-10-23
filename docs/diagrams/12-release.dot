@@ -1,0 +1,16 @@
+digraph EquityField {
+  graph [rankdir=TB, bgcolor="white", pad=0.18, labelloc=t, label="Hosted preview delivery", fontname="Helvetica"];
+  node [shape=box, style="rounded,filled", fillcolor="#e6f5f0", color="#436b64", fontname="Helvetica"];
+  edge [color="#46746a"];
+  n0 [label="Pushed immutable Git tag"];
+  n1 [label="Archive exact source"];
+  n2 [label="Unpack outside checkout"];
+  n3 [label="Run acceptance and Chrome verification"];
+  n4 [label="Stage draft and verify hosted bytes"];
+  n5 [label="Publish prerelease"];
+  n0 -> n1;
+  n1 -> n2;
+  n2 -> n3;
+  n3 -> n4;
+  n4 -> n5;
+}

@@ -319,9 +319,23 @@ def campaign(market, spec):
                 "delistings": sum(action["kind"] in {"delist", "merger"}
                                   for actions in market.actions.values() for action in actions),
                 "start": market.dates[0], "end": market.dates[-1], "kind": market.data["kind"]}
-    measures_pass = result["learned"]["net"] > 0 and confidence["lower_95_log_excess"] > 0
+    champion, passive = result["learned"], result["risk_passive"]
+    beta_gap = abs(champion["beta"] - passive["beta"])
+    vol_ratio = champion["annual_volatility"] / max(1e-9, passive["annual_volatility"])
+    comparable = beta_gap <= 0.10 and 0.75 <= vol_ratio <= 1.25
+    final = primary_book["ledger"][-1]
+    unrealized = sum(item["value"] - item["basis"] for item in final["positions"])
+    reconciled = final["realized"] + final["income"] + final["carry"] + unrealized
+    require(reconciled == final["equity"] - origin, "profit components do not reconcile")
+    measures_pass = comparable and champion["net"] > 0 and confidence["lower_95_log_excess"] > 0
     summary = {"schema": 1, "market_hash": market.hash, "spec_hash": digest(spec), "coverage": coverage,
                "modes": result, "validation": validation, "heldout": window_rows,
+               "risk_match": {"absolute_beta_gap": round(beta_gap, 8), "volatility_ratio": round(vol_ratio, 8),
+                              "max_beta_gap": 0.10, "volatility_ratio_range": [0.75, 1.25],
+                              "comparable": comparable},
+               "profit_reconciliation": {"realized_ticks": final["realized"], "income_ticks": final["income"],
+                                         "carry_ticks": final["carry"], "unrealized_ticks": unrealized,
+                                         "net_gain_ticks": reconciled, "included_cost_ticks": final["cost"]},
                "regimes": regimes, "primary_inference": confidence, "trials": trials,
                "models": models, "features": list(MODEL_FIELDS),
                "attempted_trials": len(models), "completed_trials": len(trials),

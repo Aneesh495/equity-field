@@ -1,0 +1,16 @@
+digraph EquityField {
+  graph [rankdir=TB, bgcolor="white", pad=0.18, labelloc=t, label="Executable order size", fontname="Helvetica"];
+  node [shape=box, style="rounded,filled", fillcolor="#e6f5f0", color="#436b64", fontname="Helvetica"];
+  edge [color="#46746a"];
+  n0 [label="Pending order"];
+  n1 [label="Arrived strictly before active phase"];
+  n2 [label="Fresh reference and eligible volume"];
+  n3 [label="Cap aggregate shares"];
+  n4 [label="Reserve cash or restrict to holdings"];
+  n5 [label="Fill or retain remaining shares"];
+  n0 -> n1;
+  n1 -> n2;
+  n2 -> n3;
+  n3 -> n4;
+  n4 -> n5;
+}
