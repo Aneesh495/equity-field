@@ -7,7 +7,7 @@ const events = data.book.events;
 const research = data.research;
 const sessionDates = rows.map((row) => row.date);
 const formatter = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
-const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
+const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 2 });
 const money = (ticks) => formatter.format(ticks / 10000);
 const rate = (value) => value == null ? "—" : (100 * value).toFixed(2) + "%";
 const number = (value) => value == null ? "—" : Number(value).toFixed(2);
@@ -191,7 +191,8 @@ function researchPage() {
   if (!research) return;
   const confidence = research.primary_inference;
   $("inference").textContent = confidence.quarters + " paired quarters · one-sided 95% lower log excess "
-    + rate(confidence.lower_95_log_excess);
+    + rate(confidence.lower_95_log_excess) + " · "
+    + (research.risk_match.comparable ? "Risk match within thresholds" : "Risk match outside thresholds");
   table($("modes"), ["Policy", "Net", "Drawdown", "Annual vol.", "Market beta", "Idle cash", "Costs", "Fills"],
     Object.entries(research.modes).sort(([a], [b]) => Object.keys(labels).indexOf(a) - Object.keys(labels).indexOf(b))
       .map(([key, v]) => [labels[key], rate(v.net), rate(v.drawdown), rate(v.annual_volatility),
