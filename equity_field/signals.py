@@ -158,6 +158,9 @@ def fit(samples, seed, variant):
             for j, value in enumerate(x):
                 penalty = variant["penalty"] * weights[j] if j else 0
                 weights[j] -= step * ((prediction - target) * value + penalty)
+        # Commit each model checkpoint at the same precision as its input features.
+        # Full optimizer arithmetic is retained within each epoch.
+        weights = [round(value, 10) for value in weights]
         trace.append({"epoch": epoch + 1, "updates": len(order), "mean_log_loss": round(loss/len(order), 10),
                       "weight_hash": digest(weights)})
     return {"weights": weights, "initial_weights": original, "trace": trace,
