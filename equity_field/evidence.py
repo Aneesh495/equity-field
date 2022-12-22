@@ -17,9 +17,11 @@ from .fixtures import demo
 from .market import Market
 from .panel import diagnostic
 from .render import render
+from .research_audit import audit_comparison
 from .storage import (Invalid, digest, file_digest, read, read_bytes, require, write, write_bytes)
 
 BASE_FILES = {"input.json", "plan.json", "book.json", "run.json", "report.html"}
+RESEARCH_FILES = {"method.json", "research.json", "passive.json"}
 
 
 def source_identity():
@@ -56,9 +58,9 @@ def record(destination, market, mode, plan=None, method=None):
         stage = Path(tempfile.mkdtemp(prefix=f".{dst.name}.", dir=dst.parent))
         started = time.perf_counter()
         if mode == "research":
-            plan, book, research = campaign(market, method)
+            plan, book, research, comparator = campaign(market, method, include_comparator=True)
         else:
-            book, research = playback(market, plan), None
+            book, research, comparator = playback(market, plan), None, None
         source = source_identity()
         run_id = digest([mode, source, market.hash, digest(plan), digest(method)])[:16]
         runtime = {"schema": 1, "mode": mode, "market_hash": market.hash, "plan_hash": digest(plan),
@@ -74,7 +76,8 @@ def record(destination, market, mode, plan=None, method=None):
         if research is not None:
             write(stage / "research.json", research)
             write(stage / "method.json", method)
-            names.update(("research.json", "method.json"))
+            write(stage / "passive.json", comparator)
+            names.update(RESEARCH_FILES)
         write_bytes(stage / "report.html", render(market, plan, book, research, run_id))
         write(stage / "manifest.json", make_manifest(stage, names))
         stage.rename(dst)
@@ -91,7 +94,7 @@ def verify(directory, expected_source=None, trusted_input=None, trusted_method=N
     require(root.is_dir(), "evidence directory missing")
     manifest = read(root / "manifest.json")
     require(manifest["schema"] == 1 and set(manifest["entries"]) in
-            (BASE_FILES, BASE_FILES | {"method.json", "research.json"}), "manifest entry set mismatch")
+            (BASE_FILES, BASE_FILES | RESEARCH_FILES), "manifest entry set mismatch")
     names = set(manifest["entries"])
     require({item.name for item in root.iterdir()} == names | {"manifest.json"}, "evidence file set mismatch")
     for name, value in manifest["entries"].items():
@@ -133,8 +136,12 @@ def verify(directory, expected_source=None, trusted_input=None, trusted_method=N
                     and digest(frozen_plan(method["profile"])) == digest(method),
                     "synthetic frozen method mismatch")
             require(digest(diagnostic(method["profile"])) == market.hash, "synthetic research input mismatch")
-        reproduced_plan, _, reproduced_metrics = campaign(market, method)
+        comparator = read(root / "passive.json")
+        audit.update(audit_comparison(market, plan, book, comparator, method, research))
+        reproduced_plan, _, reproduced_metrics, reproduced_passive = campaign(market, method, include_comparator=True)
         require(digest(reproduced_plan) == digest(plan), "research decision replay mismatch")
+        require(digest(reproduced_passive["plan"]) == digest(comparator["plan"]),
+                "risk-passive decision replay mismatch")
         require(digest(reproduced_metrics) == digest(research), "research trial or outcome replay mismatch")
         audit["trials"] = research["completed_trials"]
     else:

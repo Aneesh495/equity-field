@@ -2,7 +2,7 @@
 
 ## Run scope
 
-The engine accepts regular-hours U.S. cash equities in USD with a close-based regular-session model and separately declared opening auction observations. Each session explicitly declares New York wall time. Its opening is 09:30 and its close is 13:00 or 16:00. Holidays are absent from the calendar. Supply the intended venue calendar and all required dates when normalizing real data. The generated calendar exercises named closures and daylight-saving changes but is a fixture, with no comprehensive exchange-calendar guarantee.
+The engine accepts regular-hours U.S. cash equities in USD with a close-based regular-session model and separately declared opening auction observations. Each session explicitly declares New York wall time. Its opening is 09:30 and its close is 13:00 or 16:00. Holidays are absent from the calendar. Supply the intended venue calendar and all required dates when normalizing real data. The authored generator is separate from the 2016–2024 NYSE cash-equity core-hours reference. Intake can compare their session lists and flag discrepancies. The reference covers full-day closures and early closes. It does not model intraday pauses or overnight sessions.
 
 A regular order placed at close is eligible for a later session's close proxy if it arrives strictly before that close. Auctions use a separate price and matched-volume observation. The daily volume available to the regular model excludes reported opening auction volume. Both are aggregate participation limits across this account's pending orders in the same phase. Sells precede buys within a phase. Order ID breaks ties. A stale or halted observation cannot execute.
 

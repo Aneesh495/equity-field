@@ -1,6 +1,6 @@
 # Architecture
 
-The command line parses a bounded market, executes a portfolio or frozen research policy, and writes a self-contained directory. The browser reads the generated report. It has no execution privileges. The second interpreter consumes orders, market observations and the recorded outcomes to reconstruct holdings, costs, cash and settlement. Research verification then trains and reruns the frozen policy.
+The command line parses a bounded market, executes a portfolio or frozen research policy, and writes a self-contained directory. The browser reads the generated report. It has no execution privileges. The second interpreter consumes orders, market observations and the recorded outcomes to reconstruct holdings, costs, cash and settlement. For research evidence, the interpreter reconstructs both the strategy and passive books. Another check recomputes paired inference from quarter-boundary equity. Research verification also trains and reruns the frozen policy.
 
 | View | Editable source | Rendered view |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ The requested operator needs inspectable hypothetical trades. A local Python com
 
 ### ADR 02 · Entire normalized scope pinned by hash
 
-Use bounded canonical JSON and an accompanying declared receipt for vendor bytes. A database could ingest larger datasets, but adds independent export and transaction consistency obligations. Clients can reproduce this version from four primary data groups and a single hash. A verified partitioned schema is the next path for real large universes.
+Use bounded canonical JSON and an accompanying declared receipt for vendor bytes. A database could ingest larger datasets, but adds independent export and transaction consistency obligations. Clients can reproduce this version from the normalized data groups and a single canonical hash. Preflight compares the received bytes with receipt hashes and the supplied calendar with a dated reference. A verified partitioned schema is the next path for real large universes.
 
 ### ADR 03 · Stable ID and dated aliases
 
@@ -61,7 +61,7 @@ Compare equal-weight passive names on the same dated opportunity set and use the
 
 ### ADR 11 · Independent event and report verification
 
-An internally consistent hash could still bind a fabricated fill. A second interpreter checks the entire expected trace, including invisible missing fills, then matches each marked account. Immutable directory replacement is a separate integrity layer. The interpreters share the data contract, which leaves source semantics and data licensing to independent audit.
+An internally consistent hash could still bind a fabricated fill. A second interpreter checks the entire expected trace, including invisible missing fills, then matches each marked account. Immutable directory replacement is a separate integrity layer. The interpreters share the data contract, which leaves source semantics and data licensing to independent audit. Economic returns in the published comparator have the same verification path as the strategy.
 
 ### ADR 12 · Exact-source preview release
 

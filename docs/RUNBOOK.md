@@ -12,7 +12,7 @@ Run `make history` and `make actions`. Read the alias rows for EF-101 and EF-303
 
 ## Walkthrough 3 · Research and source reproduction
 
-Run `make holdout PROFILE=full` and `make verify BUNDLE=evidence/holdout-full`. Compare the benchmark and learned curves, then inspect fold and regime tables. Check risk comparability, grouped bounds, trial completion, exact data and model weights in research.json. Verification independently reconstructs the portfolio and deterministically retrains the research pipeline. The accounting interpreter has separate state and arithmetic, while retraining reuses the production model method. See [signal formation](../equity_field/signals.py) and [the campaign](../equity_field/campaign.py).
+Run `make holdout PROFILE=full` and `make verify BUNDLE=evidence/holdout-full`. Compare the benchmark and learned curves, then inspect fold and regime tables. Check risk comparability, grouped bounds, trial completion, exact data and model weights in research.json. Verification independently reconstructs both portfolios and recalculates the paired lower bound from quarter-boundary account equity. It also deterministically retrains the research pipeline and checks both order plans. Verify older evidence with its matching tagged source. Preview 3 adds a required passive.json file to research bundles. See [signal formation](../equity_field/signals.py) and [the campaign](../equity_field/campaign.py).
 
 ## Walkthrough 4 · Verification failure and recovery
 
@@ -20,7 +20,18 @@ Preserve a suspect bundle for diagnosis. Run `python3 -m equity_field controls e
 
 ## Licensed runs
 
-Freeze original source timestamps, local hashes, normalized market input and method as separate files. Use `make history INPUT=history.json` to validate the normalized market. Copy the output of `python3 -m equity_field method --profile full`, set the benchmark ID and dated development, validation and test windows, then freeze the method before viewing test outcomes. Run `make holdout INPUT=history.json METHOD=method.json RESEARCH=evidence/licensed`. Run `make verify BUNDLE=evidence/licensed INPUT=history.json METHOD=method.json` using the trusted files. The method remains constrained to the shipped modeling and comparison contract.
+Freeze original source timestamps, local hashes, normalized market input and method as separate files. Use `make history INPUT=history.json` to validate the normalized market. Run the intake audit before freezing a method.
+
+```sh
+python3 -m equity_field calendar --out evidence/nyse-sessions.json
+python3 -m equity_field audit-input --input history.json \
+  --source-file vendor-prices.csv --source-file vendor-actions.csv \
+  --out evidence/input-audit.json
+```
+
+Add one `--source-file` per original file cited in the receipts. Compare the supplied hashes, date range, active instrument-session denominator, missing or stale observations, and delistings. The reference checks dates within the supplied interval. Check the intended start and end against the separately frozen scope. A matched hash only confirms the file bytes. Independently establish source rights, timestamp reliability, intended universe and event completeness. Keep the normalized market and audit report private if the export has redistribution restrictions.
+
+ Copy the output of `python3 -m equity_field method --profile full`, set the benchmark ID and dated development, validation and test windows, then freeze the method before viewing test outcomes. Run `make holdout INPUT=history.json METHOD=method.json RESEARCH=evidence/licensed`. Run `make verify BUNDLE=evidence/licensed INPUT=history.json METHOD=method.json` using the trusted files. The method remains constrained to the shipped modeling and comparison contract.
 
 ## Resource bounds
 

@@ -7,9 +7,11 @@ from pathlib import Path
 
 from . import __version__
 from .acceptance import controls
+from .calendar import FIRST, LAST, schedule
 from .campaign import frozen_plan
 from .evidence import record, source_identity, verify
 from .fixtures import demo
+from .intake import inspect_input
 from .market import Market
 from .panel import diagnostic
 from .storage import Invalid, canonical, read, require, write
@@ -28,6 +30,14 @@ def parser():
     history.add_argument("--input")
     history.add_argument("--profile", choices=("demo", "quick", "full"), default="demo")
     history.add_argument("--out")
+    calendar = sub.add_parser("calendar", help="export the dated NYSE core reference")
+    calendar.add_argument("--first", default=FIRST)
+    calendar.add_argument("--last", default=LAST)
+    calendar.add_argument("--out")
+    intake = sub.add_parser("audit-input", help="audit coverage, calendar and source bytes")
+    intake.add_argument("--input", required=True)
+    intake.add_argument("--source-file", action="append", default=[])
+    intake.add_argument("--out")
     actions = sub.add_parser("actions", help="inspect corporate actions and alias history")
     actions.add_argument("--input")
     run = sub.add_parser("run", help="produce a read-only manual playback report")
@@ -48,7 +58,7 @@ def parser():
     proof.add_argument("--expected-source")
     proof.add_argument("--input")
     proof.add_argument("--method")
-    negative = sub.add_parser("controls", help="challenge the verifier with a valid demo bundle")
+    negative = sub.add_parser("controls", help="challenge the verifier with existing demo or research evidence")
     negative.add_argument("bundle")
     negative.add_argument("--out")
     return root
@@ -70,6 +80,16 @@ def execute(args):
         return {"kind": value["kind"], "first": market.dates[0], "last": market.dates[-1],
                 "hash": market.hash, "instruments": len(market.master), "bars": len(value["bars"]),
                 "sessions": len(market.dates), "sources": value["sources"]}
+    if command == "calendar":
+        result = schedule(args.first, args.last)
+        if args.out:
+            write(args.out, result)
+        return result
+    if command == "audit-input":
+        result = inspect_input(Market(read(args.input)), args.source_file)
+        if args.out:
+            write(args.out, result)
+        return result
     if command == "actions":
         value = read(args.input) if args.input else demo()[0]
         market = Market(value)
@@ -91,8 +111,7 @@ def execute(args):
         return verify(args.bundle, args.expected_source, args.input, args.method)
     if command == "controls":
         witness = verify(args.bundle)
-        require(witness["mode"] == "demo", "controls expect the authored demo witness")
-        result = controls(args.bundle)
+        result = controls(args.bundle, witness["mode"])
         if args.out:
             write(args.out, result)
         return result

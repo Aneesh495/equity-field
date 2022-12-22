@@ -258,16 +258,16 @@ def grouped_inference(primary, passive, origin, parameters):
             "bonferroni_p_30": round(min(1, p_value * 30), 8)}
 
 
-def campaign(market, spec):
+def campaign(market, spec, *, include_comparator=False):
     begin, windows = _periods(market, spec)
     market_id = spec["market_id"]
     require(market_id in market.master and market.master[market_id]["role"] == "market",
             "missing market benchmark identity")
     all_returns = equity_returns(market)
-    steps = range(begin+LOOKBACK, windows[-1][1], HORIZON)
-    frames = make_frames(market, all_returns, steps, market_id)
-    require(all(i in all_returns[market_id] for i in range(begin+LOOKBACK+1, windows[-1][1])),
+    require(all(i in all_returns[market_id] for i in range(begin + 1, windows[-1][1])),
             "market benchmark missing dated returns")
+    steps = range(begin + LOOKBACK, windows[-1][1], HORIZON)
+    frames = make_frames(market, all_returns, steps, market_id)
     samples = [training_data(frames, left, begin) for left, _ in windows]
     holdouts = windows[1:]
     origin = spec["initial_cash"]
@@ -281,14 +281,16 @@ def campaign(market, spec):
     control = [[models[f"m0-{seed}"][fold]["weights"] for seed in spec["seeds"]]
                for fold in range(len(windows))]
     books, result, regimes = {}, {}, {}
+    passive_plan = None
     primary_plan, primary_book, primary_trace = run_policy(
         market, spec, holdouts, frames, control[1:], "learned", include_trace=True)
     books["learned"] = primary_book
     result["learned"] = evaluate(primary_book, baseline_returns, test_range, origin, primary_trace)
     for mode in MODES[1:]:
-        _, report, trace = run_policy(market, spec, holdouts, frames, control[1:], mode)
+        plan, report, trace = run_policy(market, spec, holdouts, frames, control[1:], mode)
         result[mode] = evaluate(report, baseline_returns, test_range, origin, trace)
         if mode == "risk_passive":
+            passive_plan = plan
             books[mode] = report
     trials = []
     for key, folds in models.items():
@@ -348,4 +350,7 @@ def campaign(market, spec):
                "reference_curves": {mode: [[row["date"], row["equity"]] for row in book["ledger"]]
                                     for mode, book in books.items() if mode != "learned"},
                "validation_order_hash": digest(validation_plan)}
-    return primary_plan, primary_book, summary
+    result = primary_plan, primary_book, summary
+    if include_comparator:
+        return (*result, {"plan": passive_plan, "book": books["risk_passive"]})
+    return result

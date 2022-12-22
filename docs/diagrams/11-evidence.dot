@@ -5,12 +5,14 @@ digraph EquityField {
   n0 [label="Existing evidence directory"];
   n1 [label="Check completeness and SHA-256"];
   n2 [label="Pin input, method and source"];
-  n3 [label="Independent execution interpreter"];
+  n3 [label="Independent strategy and passive replay"];
   n4 [label="Frozen research replay"];
   n5 [label="Reproduce stored browser report"];
   n0 -> n1;
   n1 -> n2;
   n2 -> n3;
-  n3 -> n4;
+  n6 [label="Paired bound from quarter-end equity"];
+  n3 -> n6;
+  n6 -> n4;
   n4 -> n5;
 }

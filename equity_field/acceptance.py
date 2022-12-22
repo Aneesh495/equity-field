@@ -12,10 +12,8 @@ def change_event(book, kind, name, value, predicate=lambda row: True):
     next(row for row in book["events"] if row["kind"] == kind and predicate(row))[name] = value
 
 
-def controls(bundle):
-    root = Path(bundle).resolve()
-    observed = []
-    cases = [
+def _demo_cases():
+    return [
         ("auction_before_open", "book.json", "fill terms or timestamp",
          lambda book: change_event(book, "fill", "time", "2024-11-26T14:29:59+00:00")),
         ("fabricated_fill_qty", "book.json", "fill terms or timestamp",
@@ -39,6 +37,26 @@ def controls(bundle):
         ("source_mismatch", None, "source identity mismatch", None),
         ("other_trusted_input", None, "trusted input mismatch", None),
     ]
+
+
+def _research_cases():
+    return [
+        ("fabricated_passive_fill", "passive.json", "risk-passive ledger:",
+         lambda item: change_event(item["book"], "fill", "qty", 10**9)),
+        ("erased_passive_costs", "research.json", "risk-passive execution cost mismatch",
+         lambda item: item["modes"]["risk_passive"].update({"cost_ticks": -1})),
+        ("omitted_passive_equity_point", "research.json", "risk-passive reference curve mismatch",
+         lambda item: item["reference_curves"]["risk_passive"].pop()),
+        ("fabricated_grouped_lower_bound", "research.json", "grouped lower bound mismatch",
+         lambda item: item["primary_inference"].update({"lower_95_log_excess": 999})),
+    ]
+
+
+def controls(bundle, mode="demo"):
+    root = Path(bundle).resolve()
+    require(mode in {"demo", "research"}, "controls expect demo or research evidence")
+    cases = _demo_cases() if mode == "demo" else _research_cases()
+    observed = []
     for name, file, expected, mutate in cases:
         with TemporaryDirectory(prefix=".control-", dir=root.parent) as scratch:
             path = Path(scratch) / "mutant"
