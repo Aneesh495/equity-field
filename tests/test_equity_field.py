@@ -158,6 +158,22 @@ class ResearchTest(unittest.TestCase):
         self.assertTrue(any(frame[key]["label"] != next_frame[key]["label"] for key in frame)
                         or equity_returns(future)["EF-000"][index+1] != self.returns["EF-000"][index+1])
 
+    def test_unexplained_missing_close_withholds_training_label(self):
+        index = 126
+        sid = "EF-000"
+        missing_date = self.market.dates[index + 2]
+        base = make_frames(self.market, self.returns, [index], "BENCH-M")[index][sid]
+        amended = copy.deepcopy(self.raw)
+        amended["bars"] = [row for row in amended["bars"] if row[:2] != [missing_date, sid]]
+        changed = Market(amended)
+        returns = equity_returns(changed)
+        row = make_frames(changed, returns, [index], "BENCH-M")[index][sid]
+        self.assertEqual(row["x"], base["x"])
+        self.assertIsNotNone(base["label"])
+        self.assertIsNone(row["label"])
+        later = make_frames(changed, returns, [index + 4], "BENCH-M")[index + 4]
+        self.assertNotIn(sid, later)
+
     def test_future_universe_cannot_change_earlier_features(self):
         index = 126
         original = make_frames(self.market, self.returns, [index], "BENCH-M")

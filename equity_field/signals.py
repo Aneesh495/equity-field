@@ -11,6 +11,7 @@ from .storage import digest, require
 
 HORIZON = 21
 LOOKBACK = 63
+MAX_RESEARCH_QUOTE_AGE = 120
 MODEL_FIELDS = ("sector_mom21", "sector_mom63", "sector_reversal5", "relative_risk",
                 "absolute_mom21", "earnings_revision")
 SEEDS = (143, 419, 733)
@@ -70,11 +71,13 @@ def equity_returns(market):
                 if last:
                     returns[sid][index] = float(extras / last - 1)
                 break
-            if bar is None or bar[7] or bar[8] > 120:
+            if bar is None or bar[7] or bar[8] > MAX_RESEARCH_QUOTE_AGE:
                 if last:
-                    # Carry a mark through a halt. A resumed bar recognizes the full gap.
+                    # Carry an economic mark, but a research return needs an
+                    # observation or an explicitly declared whole-session halt.
                     resulting = max(1, (last - extras) / ratio)
-                    returns[sid][index] = float((resulting * ratio + extras) / last - 1)
+                    if bar is not None and bar[7]:
+                        returns[sid][index] = float((resulting * ratio + extras) / last - 1)
                     last = resulting
                 continue
             close = bar[3]
@@ -91,12 +94,17 @@ def make_frames(market, returns, indices, market_sid, horizon=HORIZON):
         key = market.dates[index]
         timestamp = market.sessions[key][1]
         trailing = list(range(index - LOOKBACK + 1, index + 1))
-        benchmarks = [market_rows.get(t, 0) for t in trailing]
+        require(all(t in market_rows for t in trailing), "market benchmark missing dated returns")
+        benchmarks = [market_rows[t] for t in trailing]
         variance = max(1e-9, statistics.variance(benchmarks))
         dated = market.bars[key]
         records, groups = {}, defaultdict(list)
+        end = index + horizon
+        full_benchmark = all(t in market_rows for t in range(index + 1, end + 1))
+        benchmark_return = compounded(market_rows[t] for t in range(index + 1, end + 1)) if full_benchmark else None
         for sid, item in market.master.items():
-            if item["role"] != "equity" or sid not in dated or dated[sid][7] or dated[sid][8] > 120:
+            if (item["role"] != "equity" or sid not in dated or dated[sid][7]
+                    or dated[sid][8] > MAX_RESEARCH_QUOTE_AGE):
                 continue
             history = returns[sid]
             if not all(t in history for t in trailing):
@@ -107,14 +115,15 @@ def make_frames(market, returns, indices, market_sid, horizon=HORIZON):
             earnings = [data[k] for k in sorted(data)[-2:]]
             revision = (earnings[-1] - earnings[0]) / max(1, abs(earnings[0])) if len(earnings) == 2 else 0
             sector = item["sector"]
-            end = min(index + horizon, len(market.dates) - 1)
-            future = [history.get(t, 0) for t in range(index + 1, end + 1)]
-            # Delisted shares convert to cash. Subsequent, absent returns are zero.
-            excess = compounded(future) - compounded(market_rows.get(t, 0) for t in range(index+1, end+1))
+            # Only a known terminal event earns a flat cash return after the last mark.
+            terminal = market.index.get(item["delisted"], end)
+            required = range(index + 1, min(end, terminal) + 1)
+            label = None
+            if benchmark_return is not None and all(t in history for t in required):
+                label = int(compounded(history[t] for t in required) > benchmark_return)
             records[sid] = {"sector": sector, "base": moms, "revision": revision,
                             "volatility": -moms[-1], "beta": covariance(r, benchmarks) / variance,
-                            "label": int(excess > 0) if end == index + horizon else None,
-                            "label_end": end,
+                            "label": label, "label_end": min(end, len(market.dates) - 1),
                             "raw_mom": moms[0], "raw_close": dated[sid][3],
                             "volume": dated[sid][4]}
             groups[sector].append(moms)

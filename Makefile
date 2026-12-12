@@ -9,7 +9,7 @@ INPUT ?=
 PLAN ?=
 METHOD ?=
 
-.PHONY: bootstrap doctor build test history actions run demo holdout verify bench acceptance docs release
+.PHONY: bootstrap doctor build test history calendar audit-input actions run demo holdout verify bench acceptance docs release
 bootstrap: doctor
 doctor:
 	$(APP) doctor
@@ -19,6 +19,10 @@ test:
 	$(PYTHON) -m unittest discover -s tests -v
 history:
 	$(APP) history $(if $(INPUT),--input "$(INPUT)",)
+calendar:
+	$(APP) calendar
+audit-input:
+	$(APP) audit-input --input "$(INPUT)"
 actions:
 	$(APP) actions $(if $(INPUT),--input "$(INPUT)",)
 run:
@@ -37,6 +41,9 @@ acceptance: build test
 	$(APP) controls "$(ACCEPTANCE)/demo" --out "$(ACCEPTANCE)/controls.json"
 	$(APP) holdout --profile "$(PROFILE)" --out "$(ACCEPTANCE)/holdout"
 	$(APP) verify "$(ACCEPTANCE)/holdout" $(if $(SOURCE),--expected-source "$(SOURCE)",)
+	$(APP) controls "$(ACCEPTANCE)/holdout" --out "$(ACCEPTANCE)/research-controls.json"
+	$(APP) calendar --out "$(ACCEPTANCE)/nyse-sessions.json" > /dev/null
+	$(APP) audit-input --input "$(ACCEPTANCE)/holdout/input.json" --out "$(ACCEPTANCE)/input-audit.json" > /dev/null
 docs:
 	$(PYTHON) tools/docs.py
 release:

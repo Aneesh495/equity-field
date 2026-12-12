@@ -7,8 +7,12 @@ digraph EquityField {
   n2 [label="Validate sessions and aliases"];
   n3 [label="Index dated observations"];
   n4 [label="Canonical input SHA-256"];
+  n5 [label="Compare dated NYSE core hours"];
+  n6 [label="Optional source-byte hash matches"];
+  n0 -> n6;
   n0 -> n2;
   n1 -> n2;
   n2 -> n3;
   n3 -> n4;
+  n3 -> n5;
 }

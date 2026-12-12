@@ -15,7 +15,7 @@ if [[ -e dist ]]; then
   echo "dist already exists. Use a fresh checkout for another candidate." >&2
   exit 2
 fi
-tag="${EQUITY_TAG:-v0.1.0-preview.2}"
+tag="${EQUITY_TAG:-v0.1.0-preview.3}"
 if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-preview\.[0-9]+$ ]]; then
   echo "Invalid preview tag: $tag" >&2
   exit 2

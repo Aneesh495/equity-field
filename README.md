@@ -18,7 +18,7 @@ make verify BUNDLE=evidence/holdout-full
 open evidence/holdout-full/report.html
 ```
 
-On Linux, open the HTML files through the browser's Open File action. For repeat runs, choose unused output paths with `BUNDLE`, `RESEARCH` or `ACCEPTANCE`. Evidence includes the normalized input, plan, session ledger, event journal, hashes and report. The holdout adds the frozen method, training records, baselines and inference.
+On Linux, open the HTML files through the browser's Open File action. For repeat runs, choose unused output paths with `BUNDLE`, `RESEARCH` or `ACCEPTANCE`. Evidence includes the normalized input, plan, session ledger, event journal, hashes and report. The holdout adds the frozen method, training records, the passive comparator ledger and independently reconciled inference.
 
 Use the session field, arrows or slider to inspect dates. The chart supports one-month, three-month, one-year and entire-run views. The journal filters by date, event type and stable instrument or order ID. Research includes baseline, regime, window and dated forecast tables.
 
@@ -29,6 +29,8 @@ Use the session field, arrows or slider to inspect dates. The chart supports one
 | `make doctor` | Check the Python environment and source identity |
 | `make build` / `make test` | Compile modules and run domain tests |
 | `make history` / `make actions` | Inspect source metadata, sessions, corporate actions and alias history |
+| `make calendar` | Export the 2016–2024 NYSE core-hours reference |
+| `make audit-input INPUT=history.json` | Compare sessions and report historical intake coverage before a run |
 | `make run INPUT=history.json PLAN=orders.json BUNDLE=evidence/custom` | Replay supplied orders against normalized input |
 | `make holdout PROFILE=quick` | Run the shorter synthetic research profile |
 | `make acceptance PROFILE=full ACCEPTANCE=evidence/full` | Generate and verify lifecycle, negative and held-out evidence |
