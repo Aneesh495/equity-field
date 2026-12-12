@@ -24,4 +24,4 @@ Freeze original source timestamps, local hashes, normalized market input and met
 
 ## Resource bounds
 
-The pilot uses bounded JSON, fixed-size model features, up to 12 folds, 30 fixed configurations and bounded order lifetime. Full synthetic runs need no credentials, brokerage, network or paid data. Linux and macOS use the supplied IANA data and may differ at a floating-point boundary. Verify decisive evidence with the tagged source and recorded Python/platform. The release replay checks in a freshly unpacked source directory outside the checkout.
+The pilot uses bounded JSON, fixed-size model features, up to 12 folds, 30 fixed configurations and bounded order lifetime. Full synthetic runs need no credentials, brokerage, network or paid data. Verify decisive evidence with the tagged source. The model persists ten-decimal epoch checkpoints. The evidence still identifies the original Python version and platform for reproduction. The release replay checks in a freshly unpacked source directory outside the checkout.

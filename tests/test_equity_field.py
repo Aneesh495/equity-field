@@ -1,9 +1,12 @@
 """Domain assertions independent of the summary returned by an acceptance run."""
 
 import copy
+import math
+import random
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from equity_field.audit import verify_book
 from equity_field.campaign import allocation, frozen_plan, _periods
@@ -183,3 +186,14 @@ class ResearchTest(unittest.TestCase):
         weights = allocation(list(frame), frame, "learned")
         self.assertLessEqual(sum(weights.values()), .340001)
         self.assertLessEqual(max(weights.values()), .18)
+
+    def test_persisted_model_is_stable_under_exponential_roundoff(self):
+        rng = random.Random(9837)
+        samples = [(n, f"S{n}", [round(rng.uniform(-3, 3), 10) for _ in range(6)],
+                    n % 2, n + 21) for n in range(240)]
+        expected = fit(samples, 419, VARIANTS[1])
+        platform_exp = math.exp
+        with patch("equity_field.signals.math.exp", side_effect=lambda value: platform_exp(value) * (1 + 2e-15)):
+            observed = fit(samples, 419, VARIANTS[1])
+        self.assertEqual(observed, expected)
+        self.assertNotEqual(expected["weights"], expected["initial_weights"])
