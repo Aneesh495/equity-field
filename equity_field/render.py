@@ -8,7 +8,7 @@ def render(market, plan, book, research, run_id):
     source = files("equity_field").joinpath("web")
     dates = {row["date"] for row in book["ledger"]}
     brief = {key: research[key] for key in
-             ("modes", "heldout", "regimes", "primary_inference", "reference_curves", "rebalance")} if research else None
+             ("modes", "heldout", "regimes", "primary_inference", "risk_match", "reference_curves", "rebalance")} if research else None
     data = {"kind": market.data["kind"], "plan": {"initial_cash": plan["initial_cash"]},
             "book": book, "research": brief, "run_id": run_id,
             "sessions": {key: close for key, _, close in market.data["sessions"] if key in dates}}
