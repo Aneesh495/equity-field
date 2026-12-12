@@ -1,0 +1,16 @@
+digraph EquityField {
+  graph [rankdir=TB, bgcolor="white", pad=0.18, labelloc=t, label="Walk-forward boundary", fontname="Helvetica"];
+  node [shape=box, style="rounded,filled", fillcolor="#e6f5f0", color="#436b64", fontname="Helvetica"];
+  edge [color="#46746a"];
+  n0 [label="Decision date"];
+  n1 [label="21 later trading sessions for label"];
+  n2 [label="Label available before next fold"];
+  n3 [label="Fit at fold boundary"];
+  n4 [label="Apply on held-out decisions"];
+  n5 [label="Later fold may refit"];
+  n0 -> n1;
+  n1 -> n2;
+  n2 -> n3;
+  n3 -> n4;
+  n4 -> n5;
+}

@@ -1,0 +1,16 @@
+digraph EquityField {
+  graph [rankdir=TB, bgcolor="white", pad=0.18, labelloc=t, label="Independent verification", fontname="Helvetica"];
+  node [shape=box, style="rounded,filled", fillcolor="#e6f5f0", color="#436b64", fontname="Helvetica"];
+  edge [color="#46746a"];
+  n0 [label="Existing evidence directory"];
+  n1 [label="Check completeness and SHA-256"];
+  n2 [label="Pin input, method and source"];
+  n3 [label="Independent execution interpreter"];
+  n4 [label="Frozen research replay"];
+  n5 [label="Reproduce stored browser report"];
+  n0 -> n1;
+  n1 -> n2;
+  n2 -> n3;
+  n3 -> n4;
+  n4 -> n5;
+}

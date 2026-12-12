@@ -1,0 +1,14 @@
+digraph EquityField {
+  graph [rankdir=TB, bgcolor="white", pad=0.18, labelloc=t, label="Normalized market intake", fontname="Helvetica"];
+  node [shape=box, style="rounded,filled", fillcolor="#e6f5f0", color="#436b64", fontname="Helvetica"];
+  edge [color="#46746a"];
+  n0 [label="Source and rights receipts"];
+  n1 [label="Bounded raw USD data"];
+  n2 [label="Validate sessions and aliases"];
+  n3 [label="Index dated observations"];
+  n4 [label="Canonical input SHA-256"];
+  n0 -> n2;
+  n1 -> n2;
+  n2 -> n3;
+  n3 -> n4;
+}

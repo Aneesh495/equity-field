@@ -1,0 +1,15 @@
+digraph EquityField {
+  graph [rankdir=TB, bgcolor="white", pad=0.18, labelloc=t, label="Causal prediction", fontname="Helvetica"];
+  node [shape=box, style="rounded,filled", fillcolor="#e6f5f0", color="#436b64", fontname="Helvetica"];
+  edge [color="#46746a"];
+  n0 [label="Trailing raw returns and as-of facts"];
+  n1 [label="Contemporaneous sector residuals"];
+  n2 [label="Frozen SGD training"];
+  n3 [label="Held-out probability"];
+  n4 [label="Risk-targeted long allocation"];
+  n0 -> n1;
+  n1 -> n2;
+  n1 -> n3;
+  n2 -> n3;
+  n3 -> n4;
+}

@@ -1,0 +1,16 @@
+digraph EquityField {
+  graph [rankdir=TB, bgcolor="white", pad=0.18, labelloc=t, label="One trading session", fontname="Helvetica"];
+  node [shape=box, style="rounded,filled", fillcolor="#e6f5f0", color="#436b64", fontname="Helvetica"];
+  edge [color="#46746a"];
+  n0 [label="Apply effective actions"];
+  n1 [label="Post settled proceeds and payables"];
+  n2 [label="Opening auction"];
+  n3 [label="Regular close proxy"];
+  n4 [label="Expire and mark"];
+  n5 [label="New orders after close"];
+  n0 -> n1;
+  n1 -> n2;
+  n2 -> n3;
+  n3 -> n4;
+  n4 -> n5;
+}
