@@ -185,7 +185,8 @@ class BookAudit:
             if sign < 0 and self.account + signed_cash < 0:
                 continue
             taken[sid] += size
-            due = index + (2 if self.key < "2024-05-28" else 1)
+            lag = 3 if self.key < "2017-09-05" else 2 if self.key < "2024-05-28" else 1
+            due = index + lag
             receipt = f"{oid}@{self.key}"
             if sign > 0:
                 self.account += signed_cash

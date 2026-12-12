@@ -142,7 +142,7 @@ def run_policy(market, spec, windows, frames, weights, mode, control_seed=321,
         forecast = {sid: statistics.mean(predict(model, row["x"]) for model in models)
                     for sid, row in frame.items()}
         for sid, row in frame.items():
-            if row["label"] is not None and row["label_end"] < windows[current_fold][1]:
+            if mode == "learned" and row["label"] is not None and row["label_end"] < windows[current_fold][1]:
                 examples.append((forecast[sid], row["label"]))
         if mode == "market":
             target = {spec["market_id"]: RISK["gross_limit"]}
@@ -155,7 +155,6 @@ def run_policy(market, spec, windows, frames, weights, mode, control_seed=321,
             target = allocation(selected, frame, mode)
         previous = forecast
         row = account.rows[-1]
-        marks = {item["sid"]: item["mark"] for item in row["positions"]}
         market_bars = market.bars[key]
         nav = row["equity"]
         changes = []
