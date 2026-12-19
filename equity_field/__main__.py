@@ -122,6 +122,15 @@ def main():
     args = parser().parse_args()
     try:
         emit(execute(args))
+        sys.stdout.flush()
+    except BrokenPipeError:
+        # The reader closed the pipe early, as head does. Exit quietly instead of
+        # letting the interpreter report a flush error during shutdown.
+        try:
+            sys.stdout.close()
+        except BrokenPipeError:
+            pass
+        return 0
     except (ValueError, OSError, KeyError, TypeError, IndexError, OverflowError) as error:
         print(f"equity-field: {error}", file=sys.stderr)
         return 2
