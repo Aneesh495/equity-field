@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import math
 import os
 import tempfile
 from pathlib import Path
@@ -42,7 +43,14 @@ def _unique(entries):
 
 
 def read(path):
-    return json.loads(read_bytes(path), object_pairs_hook=_unique, parse_constant=_bad_constant)
+    return json.loads(read_bytes(path), object_pairs_hook=_unique,
+                      parse_constant=_bad_constant, parse_float=_finite_float)
+
+
+def _finite_float(value):
+    number = float(value)
+    require(math.isfinite(number), f"nonfinite JSON number {value}")
+    return number
 
 
 def _bad_constant(value):
