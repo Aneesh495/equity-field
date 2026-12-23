@@ -54,7 +54,7 @@ def shares_string(value):
 
 class Market:
     def __init__(self, data):
-        require(data["schema"] == 1, "unsupported market schema")
+        require(type(data["schema"]) is int and data["schema"] == 1, "unsupported market schema")
         require(data["kind"] in {"synthetic", "licensed"}, "unknown market provenance")
         require(data["currency"] == "USD", "mixed currency or non-USD market")
         require(data["price_basis"] == "raw", "expected raw prices, adjusted information leaks")
