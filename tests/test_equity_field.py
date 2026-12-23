@@ -213,3 +213,15 @@ class ResearchTest(unittest.TestCase):
             observed = fit(samples, 419, VARIANTS[1])
         self.assertEqual(observed, expected)
         self.assertNotEqual(expected["weights"], expected["initial_weights"])
+
+class CalendarInputTest(unittest.TestCase):
+    def test_duplicate_sessions_are_not_silently_collapsed(self):
+        from equity_field.calendar import compare_calendar
+        with self.assertRaisesRegex(Invalid, "duplicate"):
+            compare_calendar([["2024-12-02", "09:30", "12:00"],
+                              ["2024-12-02", "09:30", "16:00"]])
+
+    def test_empty_calendar_is_rejected_explicitly(self):
+        from equity_field.calendar import compare_calendar
+        with self.assertRaisesRegex(Invalid, "empty"):
+            compare_calendar([])

@@ -53,7 +53,11 @@ def schedule(first, last):
 
 def compare_calendar(sessions):
     """Compare supplied sessions over the intersection with the reference range."""
-    actual = {key: [opening, closing] for key, opening, closing in sessions}
+    actual = {}
+    for key, opening, closing in sessions:
+        require(key not in actual, f"duplicate calendar session: {key}")
+        actual[key] = [opening, closing]
+    require(bool(actual), "empty supplied calendar")
     first, last = max(min(actual), FIRST), min(max(actual), LAST)
     if first > last:
         return {"status": "outside_reference", "reference_first": FIRST, "reference_last": LAST}
