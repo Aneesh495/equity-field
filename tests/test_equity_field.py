@@ -23,6 +23,21 @@ class MarketTest(unittest.TestCase):
     def setUp(self):
         self.raw, self.plan = demo()
 
+    def test_market_snapshot_does_not_alias_caller_input(self):
+        market = Market(self.raw)
+        original = copy.deepcopy(market.data)
+        original_hash = market.hash
+        first = self.raw["instruments"][0]
+        first["aliases"][0][0] = "MUTATED"
+        self.raw["bars"][0][2] = 1
+        self.raw["sources"][0]["origin"] = "mutated caller source"
+        self.raw["actions"][0]["known"] = "2099-01-01T00:00:00Z"
+        self.assertEqual(market.data, original)
+        self.assertEqual(market.hash, original_hash)
+        self.assertEqual(market.ticker(first["id"], first["listed"]), original["instruments"][0]["aliases"][0][0])
+        self.assertEqual(market.by_instrument[self.raw["actions"][0]["sid"]][0]["known"],
+                         original["actions"][0]["known"])
+
     def test_reused_symbol_resolves_by_date(self):
         market = Market(self.raw)
         self.assertEqual(market.resolve("RIV", "2024-11-26", "XNYS"), "EF-101")

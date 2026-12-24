@@ -2,6 +2,7 @@
 
 from bisect import bisect_right
 from collections import defaultdict
+from copy import deepcopy
 from datetime import date, datetime, time, timezone
 from fractions import Fraction
 from zoneinfo import ZoneInfo
@@ -54,6 +55,8 @@ def shares_string(value):
 
 class Market:
     def __init__(self, data):
+        # Keep the indexed observations and provenance bound to the hashed input.
+        data = deepcopy(data)
         require(type(data["schema"]) is int and data["schema"] == 1, "unsupported market schema")
         require(data["kind"] in {"synthetic", "licensed"}, "unknown market provenance")
         require(data["currency"] == "USD", "mixed currency or non-USD market")
