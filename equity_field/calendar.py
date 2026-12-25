@@ -1,6 +1,6 @@
 """NYSE core cash-equity hours transcribed from dated exchange notices."""
 
-from datetime import timedelta
+from datetime import time, timedelta
 
 from .market import day
 from .storage import digest, require
@@ -56,6 +56,15 @@ def compare_calendar(sessions):
     actual = {}
     for key, opening, closing in sessions:
         day(key)  # Validate before lexical bounds or outside-reference classification.
+        # Compare valid nonstandard hours as mismatches, but never classify
+        # malformed or backward sessions as merely outside reference coverage.
+        try:
+            first_time, last_time = time.fromisoformat(opening), time.fromisoformat(closing)
+        except (TypeError, ValueError):
+            require(False, "invalid session hours")
+        require(first_time.tzinfo is None and last_time.tzinfo is None
+                and first_time.strftime("%H:%M") == opening and last_time.strftime("%H:%M") == closing
+                and first_time < last_time, "invalid session hours")
         require(key not in actual, f"duplicate calendar session: {key}")
         actual[key] = [opening, closing]
     require(bool(actual), "empty supplied calendar")

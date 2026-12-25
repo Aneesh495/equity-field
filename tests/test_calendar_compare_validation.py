@@ -14,3 +14,16 @@ class CalendarCompareValidation(unittest.TestCase):
         report=compare_calendar([["2024-11-29","09:30","16:00"]])
         self.assertEqual(report["status"],"mismatch")
         self.assertEqual(report["wrong_hours"][0]["expected"],["09:30","13:00"])
+
+    def test_malformed_hours_cannot_be_classified_outside_reference(self):
+        for opening,closing in (("not-time","16:00"),("9:30","16:00"),
+                                ("09:30:00","16:00"),("09:30","25:00"),
+                                ("16:00","09:30"),("09:30","09:30"),
+                                ("09:30",None)):
+            with self.subTest(opening=opening,closing=closing), self.assertRaisesRegex(Invalid,"session hours"):
+                compare_calendar([["2025-01-02",opening,closing]])
+
+    def test_valid_nonstandard_hours_report_difference(self):
+        report=compare_calendar([["2024-11-29","08:00","14:30"]])
+        self.assertEqual(report["status"],"mismatch")
+        self.assertEqual(report["wrong_hours"][0]["supplied"],["08:00","14:30"])
