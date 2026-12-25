@@ -28,6 +28,8 @@ def compounded(returns):
 
 
 def clipped(num, threshold=3.0):
+    if not math.isfinite(num) or not math.isfinite(threshold) or threshold <= 0:
+        raise ValueError("clipping requires a finite score and positive finite threshold")
     return max(-threshold, min(threshold, num))
 
 
