@@ -55,6 +55,7 @@ def compare_calendar(sessions):
     """Compare supplied sessions over the intersection with the reference range."""
     actual = {}
     for key, opening, closing in sessions:
+        day(key)  # Validate before lexical bounds or outside-reference classification.
         require(key not in actual, f"duplicate calendar session: {key}")
         actual[key] = [opening, closing]
     require(bool(actual), "empty supplied calendar")
